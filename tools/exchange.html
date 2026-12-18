@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f5ef">
-<meta name="description" content="输入 3000W 梦幻币的售价，双向换算梦幻币和人民币，保存多笔结果比价，查看九个常用档位。">
+<meta name="description" content="自定义梦幻币数量和人民币金额，确认比例后双向换算、查看九档价格并保存多笔结果比价。">
 <title>梦幻币换算器 · 梦幻西游工具箱</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23e5a643'/%3E%3Ccircle cx='20' cy='20' r='15' stroke='%23ffe9a7' stroke-width='3' fill='none'/%3E%3Crect x='14' y='14' width='12' height='12' rx='2' fill='%23104842'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../css/style.css">
-<link rel="stylesheet" href="../css/exchange.css?v=2">
-<script defer src="../js/common.js"></script>
-<script defer src="../js/exchange.js?v=2"></script>
+<link rel="stylesheet" href="../css/exchange.css?v=3">
+<script defer src="../js/common.js?v=3"></script>
+<script defer src="../js/exchange.js?v=3"></script>
 </head>
 <body>
 <div class="page">
@@ -72,26 +72,35 @@
         <path d="M0 103q43 2 74 20l38 10H0Zm248 31 43-17 29-5 35-7 43-14 16 4 20-9 26-6v56Z" fill="#0c3834"/>
         <path d="M4 113q38 2 53 12m289-13 52-17 16 4 20-9 26-6" stroke="#c8ab64" opacity=".6" fill="none"/>
       </svg>
-      <label id="base-title" for="price">3000W 梦幻币售价</label>
-      <div class="price-line">
-        <button type="button" id="minus" aria-label="售价减少 1 元"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-        <div class="entry">
-          <input id="price" type="text" inputmode="decimal" enterkeyhint="done" value="210" autocomplete="off" aria-describedby="price-error" placeholder="输入价格">
+      <div class="rate-header">
+        <h2 id="base-title"><span class="step">1</span>设置比例</h2>
+        <p class="quote" id="quote" aria-live="polite">1 元 ≈ <strong id="per-yuan">14.2857</strong> W</p>
+      </div>
+      <div class="rate-pair">
+        <div class="rate-row">
+          <label for="base-coins">梦幻币</label>
+          <input id="base-coins" type="text" inputmode="decimal" enterkeyhint="next" value="3000" autocomplete="off" aria-label="基准梦幻币数量（W）" aria-describedby="price-error" placeholder="输入数量">
+          <span class="unit">W</span>
+        </div>
+        <div class="rate-row">
+          <label for="price">人民币</label>
+          <button type="button" id="minus" aria-label="售价减少 1 元"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <input id="price" type="text" inputmode="decimal" enterkeyhint="done" value="210" autocomplete="off" aria-label="基准人民币金额（元）" aria-describedby="price-error" placeholder="输入金额">
+          <button type="button" id="plus" aria-label="售价增加 1 元"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
           <span class="unit">元</span>
         </div>
-        <button type="button" id="plus" aria-label="售价增加 1 元"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
       </div>
-      <p class="quote" id="quote" aria-live="polite">1 元 ≈ <strong id="per-yuan">14.2857</strong> W</p>
       <p class="error" id="price-error" role="alert" hidden></p>
+      <button type="button" id="confirm-rate" disabled>确认比例</button>
+      <p class="error" id="rate-warning" role="alert" hidden>浏览器未能保存比例，本次仍可换算。</p>
     </section>
     <section class="custom" aria-labelledby="custom-title">
       <h2 class="head-title" id="custom-title">
-        <svg class="small-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18l-5-5M21 16H3l5 5"/></svg>
-        自定义换算
+        <span class="step">2</span>双向换算
       </h2>
-      <p class="hint">输入任意一项即可换算，按回车也能加入比价。</p>
-      <label class="field"><b>梦幻币</b><input id="coins" type="text" value="100" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="custom-error" placeholder="输入数量"><span class="unit">W</span></label>
-      <label class="field"><b>人民币</b><input id="yuan" type="text" value="7.00" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="custom-error" placeholder="输入金额"><span class="unit">元</span></label>
+      <p class="hint" id="custom-hint" aria-live="polite">请先确认上方比例，再输入任意一项。</p>
+      <label class="field"><b>梦幻币</b><input id="coins" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="custom-hint custom-error" placeholder="例如 345" disabled><span class="unit">W</span></label>
+      <label class="field"><b>人民币</b><input id="yuan" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="custom-hint custom-error" placeholder="例如 5.8" disabled><span class="unit">元</span></label>
       <p class="error" id="custom-error" role="alert"></p>
       <p class="sr" id="custom-result" aria-live="polite"></p>
       <button type="button" id="add-compare" disabled>
@@ -115,14 +124,14 @@
           </button>
         </div>
       </div>
-      <p id="compare-empty">点击「加入比价」，保留每笔换算结果和当时的售价。</p>
+      <p id="compare-empty">点击「加入比价」，保留每笔结果和当时的比例。</p>
       <div id="compare-scroll" hidden>
         <table aria-labelledby="compare-title">
           <thead>
             <tr>
               <th scope="col">梦幻币 (W)</th>
               <th scope="col">人民币 (元)</th>
-              <th scope="col">3000W<span class="full-label"> 售价</span> (元)</th>
+              <th scope="col">当时比例</th>
               <th scope="col"><span class="sr">移除</span></th>
             </tr>
           </thead>
@@ -156,7 +165,7 @@
       <table aria-labelledby="tiers-title">
         <thead><tr><th scope="col">梦幻币</th><th scope="col">人民币（元）</th></tr></thead>
         <tbody>
-          <tr data-w="3000"><th scope="row">3000<span>W</span><small>基准</small></th><td>210.00</td></tr>
+          <tr data-w="3000"><th scope="row">3000<span>W</span></th><td>210.00</td></tr>
           <tr data-w="2500"><th scope="row">2500<span>W</span></th><td>175.00</td></tr>
           <tr data-w="2000"><th scope="row">2000<span>W</span></th><td>140.00</td></tr>
           <tr data-w="1500"><th scope="row">1500<span>W</span></th><td>105.00</td></tr>

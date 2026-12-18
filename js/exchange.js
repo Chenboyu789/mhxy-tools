@@ -1,9 +1,11 @@
 'use strict';
 
 (() => {
-  const { baseW, parseAmount, formatRatio, formatTier, readPrice, loadPrice, savePrice } = window.MHXY;
+  const { coinScale, yuanScale, parseAmount, formatRatio, formatTier, readRate,
+    rateText, loadRate, saveRate, toYuan, toCoins } = window.MHXY;
   const get = id => document.getElementById(id);
   const price = get('price'), coins = get('coins'), yuan = get('yuan');
+  const base = get('base-coins'), confirm = get('confirm-rate');
   const rows = [...document.querySelectorAll('tr[data-w]')];
   const add = get('add-compare'), clear = get('clear-compare'), undo = get('undo-compare');
   const compareKey = 'mhxy-tools:comparisons-v1';
@@ -12,7 +14,7 @@
   let beforeRemoval = null;
   let current = null;
   let source = coins;
-  let cents;
+  let activeRate = loadRate();
   let noticeTimer;
 
   function renderCustom() {
@@ -26,22 +28,17 @@
     source.setAttribute('aria-invalid', String(invalid));
     target.setAttribute('aria-invalid', 'false');
     let result = '';
-    if (cents !== null && value !== null) {
-      if (isCoins) {
-        const numerator = value * cents;
-        const denominator = baseW * 10000n * 100n;
-        const precision = value <= 10000n || numerator < denominator / 100n ? 6 : 2;
-        result = formatRatio(numerator, denominator, precision, 2);
-      } else {
-        result = formatRatio(value * baseW, cents * 10000n, 4);
-      }
+    if (activeRate && value !== null) {
+      result = isCoins ? toYuan(value, activeRate) : toCoins(value, activeRate);
     }
     target.value = result;
-    // 保存显示值及当时的基准，之后的改价不能影响已保存的记录。
+    target.closest('label').classList.toggle('converted', Boolean(result));
+    source.closest('label').classList.remove('converted');
+    // 固定当时的两项基准和换算金额，不随下一次改价重算。
     current = result ? {
-      coins: isCoins ? formatRatio(value, 10000n, 4) : result,
-      yuan: isCoins ? result : formatRatio(value, 1000000n, 6, 2),
-      price: formatRatio(cents, 100n, 2, 2)
+      ...rateText(activeRate),
+      coins: isCoins ? formatRatio(value, coinScale, 4) : result,
+      yuan: isCoins ? result : formatRatio(value, yuanScale, 6, 2)
     } : null;
     const saved = matchesLatest();
     add.disabled = !current || saved;
@@ -56,7 +53,7 @@
   function matchesLatest() {
     const first = records[0];
     return Boolean(first && current && first.coins === current.coins &&
-      first.yuan === current.yuan && first.price === current.price);
+      first.yuan === current.yuan && first.base === current.base && first.price === current.price);
   }
 
   function renderRecords() {
@@ -64,10 +61,11 @@
     const template = get('compare-row');
     for (const [index, record] of records.entries()) {
       const row = template.content.firstElementChild.cloneNode(true);
-      [record.coins, record.yuan, record.price].forEach((number, i) => {
+      [record.coins, record.yuan].forEach((number, i) => {
         row.cells[i].textContent = number;
         row.cells[i].classList.toggle('long', number.length > 8);
       });
+      row.cells[2].textContent = record.base + 'W = ' + record.price + ' 元';
       const remove = row.querySelector('.remove-record');
       remove.setAttribute('aria-label', '删除第 ' + (index + 1) + ' 条记录，' + record.coins + 'W，' + record.yuan + ' 元');
       remove.onclick = () => {
@@ -79,14 +77,12 @@
       fragment.append(row);
     }
     list.replaceChildren(fragment);
-    list.closest('table').classList.toggle('wide-values', records.some(entry =>
-      entry.coins.length > 10 || entry.yuan.length > 10));
     get('compare-count').textContent = records.length + ' 条';
     get('compare-scroll').hidden = !records.length;
     get('compare-empty').hidden = !!records.length;
     get('compare-empty').textContent = beforeRemoval
       ? '记录已移除，当前售价和换算金额不变。'
-      : '点击「加入比价」，保留每笔换算结果和当时的售价。';
+      : '点击「加入比价」，保留每笔结果和当时的比例。';
     clear.disabled = !records.length;
     undo.hidden = !beforeRemoval;
     renderCustom();
@@ -96,8 +92,10 @@
     try {
       const saved = JSON.parse(localStorage.getItem(compareKey) || '[]');
       if (!Array.isArray(saved)) return;
-      records = saved.filter(entry => entry && ['coins', 'yuan', 'price'].every(key =>
-        typeof entry[key] === 'string' && /^\d{1,15}(?:\.\d{1,6})?$/.test(entry[key])));
+      // 兼容旧记录。旧版本的基准数量固定为 3000W。
+      records = saved.map(entry => ({ base: '3000', ...entry })).filter(entry =>
+        readRate(entry.base, entry.price) && ['coins', 'yuan'].every(key =>
+          typeof entry[key] === 'string' && /^\d{1,26}(?:\.\d{1,20})?$/.test(entry[key])));
       beforeRemoval = null;
       get('compare-warning').hidden = true;
     } catch {
@@ -150,58 +148,111 @@
     if (event.persisted) restoreRecords();
   });
 
-  function update(remember = true) {
-    cents = readPrice(price.value);
-    const valid = cents !== null;
-    price.style.width = price.value ? (price.value.trim().length + 0.45) + 'ch' : '6ch';
-    price.style.fontSize = price.value.length > 7 ? '20px' : price.value.length > 5 ? '25px' : '';
-    price.setAttribute('aria-invalid', String(!valid));
-    get('price-error').hidden = valid;
-    get('price-error').textContent = valid ? '' : price.value.trim()
-      ? '请输入 0.01 至 999999.99 元，最多两位小数。' : '请输入 3000W 的售价。';
-    get('quote').hidden = !valid;
-    get('per-yuan').textContent = valid ? formatRatio(baseW * 100n, cents, 4) : '';
-    get('minus').disabled = !valid || cents <= 100n;
-    get('plus').disabled = !valid || cents + 100n > 99999999n;
-    get('copy').disabled = !valid;
+  // 数字键盘可以只填数字，粘贴或键入带单位的完整金额时去掉单位。
+  function stripUnit(field) {
+    const text = field.value.trim().normalize('NFKC').replace('。', '.');
+    const isCoins = field === base || field === coins;
+    const match = isCoins
+      ? text.match(/^(\d+\.?\d*|\.\d+)\s*(?:w|万)(?:\s*梦幻币)?$/i)
+      : text.match(/^¥?\s*(\d+\.?\d*|\.\d+)\s*元?$/);
+    if (match && field.value !== match[1]) field.value = match[1];
+  }
+
+  const badge = document.createElement('small');
+  badge.textContent = '基准';
+  function showRate() {
+    const draft = readRate(base.value, price.value);
+    const money = parseAmount(price.value, 6, 6);
+    const baseValid = parseAmount(base.value, 4, 9) > 0n;
+    const ready = activeRate !== null;
+    base.setAttribute('aria-invalid', String(!baseValid));
+    price.setAttribute('aria-invalid', String(!(money > 0n)));
+    base.style.fontSize = base.value.length > 9 ? '16px' : '';
+    price.style.fontSize = price.value.length > 7 ? '16px' : '';
+    get('price-error').hidden = Boolean(draft);
+    get('price-error').textContent = draft ? '' : !baseValid
+      ? '梦幻币数量须大于 0，整数最多 9 位，小数最多 4 位。'
+      : '人民币金额须大于 0，整数和小数各最多 6 位。';
+    get('quote').hidden = !draft;
+    get('per-yuan').textContent = draft ? toCoins(yuanScale, draft) : '';
+    get('minus').disabled = !money || money <= yuanScale;
+    get('plus').disabled = !money || money + yuanScale >= 1000000n * yuanScale;
+    confirm.disabled = !draft || ready;
+    confirm.classList.toggle('confirmed', ready);
+    confirm.textContent = ready ? '✓ 已确认比例' : '确认比例';
+    coins.disabled = yuan.disabled = !ready;
+    get('custom-hint').textContent = ready
+      ? '填梦幻币或人民币，另一栏会自动换算。'
+      : '请先确认上方比例，再输入任意一项。';
+    get('copy').disabled = !ready;
     get('copy-label').textContent = '复制价格表';
+    badge.remove();
     for (const row of rows) {
       const w = BigInt(row.dataset.w);
-      row.cells[1].textContent = valid ? formatTier(w, cents) : '—';
+      const isBase = Boolean(draft && draft.coins === w * coinScale);
+      row.classList.toggle('is-base', isBase);
+      if (isBase) row.cells[0].append(badge);
+      row.cells[1].textContent = draft ? formatTier(w, draft) : '—';
     }
     renderCustom();
-    if (remember && valid) savePrice(cents);
   }
+
+  function editRate() {
+    activeRate = null;
+    get('rate-warning').hidden = true;
+    showRate();
+  }
+
+  function applyRate() {
+    const draft = readRate(base.value, price.value);
+    if (!draft) return;
+    activeRate = draft;
+    const pair = rateText(draft);
+    base.value = pair.base;
+    price.value = pair.price;
+    get('rate-warning').hidden = saveRate(draft);
+    showRate();
+  }
+
   function step(delta) {
-    if (cents === null) return;
-    price.value = formatRatio(cents + delta, 100n, 2);
-    update();
+    const money = parseAmount(price.value, 6, 6);
+    if (!money) return;
+    price.value = formatRatio(money + delta * yuanScale, yuanScale, 6);
+    editRate();
   }
-  get('minus').onclick = () => step(-100n);
-  get('plus').onclick = () => step(100n);
+
+  confirm.onclick = applyRate;
+  get('minus').onclick = () => step(-1n);
+  get('plus').onclick = () => step(1n);
   get('reset').onclick = () => {
+    base.value = base.defaultValue;
     price.value = price.defaultValue;
-    coins.value = coins.defaultValue;
+    coins.value = yuan.value = '';
     source = coins;
-    update();
+    applyRate();
   };
-  price.oninput = () => update();
-  for (const field of [coins, yuan]) {
-    field.oninput = () => { source = field; renderCustom(); };
-  }
-  for (const field of [price, coins, yuan]) {
+  for (const field of [base, price, coins, yuan]) {
+    const isBase = field === base || field === price;
+    function onEdit() {
+      stripUnit(field);
+      if (isBase) editRate();
+      else { source = field; renderCustom(); }
+    }
+    field.oninput = event => { if (!event.isComposing) onEdit(); };
+    field.oncompositionend = onEdit;
     field.addEventListener('focus', () => field.select());
     field.onkeydown = event => {
       if (event.key !== 'Enter' || event.isComposing) return;
-      if (field !== price) add.click();
+      event.preventDefault();
+      if (field === base) { price.focus(); return; }
+      if (field === price) confirm.click();
+      else add.click();
       field.blur();
     };
   }
-  document.querySelector('.entry').onclick = event => {
-    if (event.target !== price) price.focus();
-  };
+
   get('copy').onclick = async () => {
-    if (cents === null) return;
+    if (!activeRate) return;
     const text = rows.map(row => row.dataset.w + 'W = ' + row.cells[1].textContent + ' 元').join('\n');
     try {
       await navigator.clipboard.writeText(text);
@@ -217,8 +268,12 @@
     }
   };
 
-  price.value = loadPrice();
-  update(false);
+  if (activeRate) {
+    const saved = rateText(activeRate);
+    base.value = saved.base;
+    price.value = saved.price;
+  }
+  showRate();
   restoreRecords();
   get('preview').hidden = true;
 })();

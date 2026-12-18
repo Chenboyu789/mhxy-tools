@@ -1,13 +1,13 @@
 'use strict';
 
 (() => {
-  const { formatTier, readPrice, loadPrice, storageKey } = window.MHXY;
+  const { formatTier, readRate, loadRate, storageKey } = window.MHXY;
 
   // 用户用浏览器的“后退”返回首页，或在其他标签页改价时也刷新预览。
   function refreshPrices() {
-    const cents = readPrice(loadPrice());
+    const rate = loadRate() || readRate('3000', '210');
     for (const node of document.querySelectorAll('.rates [data-w]')) {
-      node.textContent = formatTier(BigInt(node.dataset.w), cents);
+      node.textContent = formatTier(BigInt(node.dataset.w), rate);
     }
   }
   refreshPrices();

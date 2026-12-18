@@ -54,7 +54,7 @@ h1{
 .rates div+div{border-left:1px solid #d7e7df}
 .rates dt{font-size:14px;font-weight:500;color:#516961}
 .rates dd{font-size:14px;color:var(--jade);margin:3px 0 0}
-.rates b{font-family:Arial,sans-serif;font-size:clamp(21px,2.2vw,25px);font-weight:600}
+.rates b{font-family:Arial,sans-serif;font-size:clamp(21px,2.2vw,25px);font-weight:600;overflow-wrap:anywhere}
 footer a{gap:3px;min-height:44px}
 footer svg.small-icon{width:14px;height:14px}
 footer{margin-top:13px}

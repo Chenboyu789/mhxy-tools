@@ -1,387 +1,83 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f5ef">
-<meta name="description" content="输入 3000W 梦幻币的人民币价格，查看九个常用档位，还能按任意金额双向换算。">
-<title>梦幻币换算器 · 梦幻西游小工具</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23e5a643'/%3E%3Ccircle cx='20' cy='20' r='15' stroke='%23ffe9a7' stroke-width='3' fill='none'/%3E%3Crect x='14' y='14' width='12' height='12' rx='2' fill='%23104842'/%3E%3C/svg%3E">
-<style>
-*{box-sizing:border-box}
-:root{color-scheme:light;--jade:#116858;--ink:#173833;--muted:#5c716b;--rule:#e5ebe7;--gutter:26px}
-body{margin:0;color:var(--ink);font:16px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-  font-variant-numeric:tabular-nums;background:radial-gradient(ellipse at 90% 0,#e3efe7,transparent 58%),radial-gradient(ellipse at 4% 100%,#f3ebd7,transparent 47%),#f6f5ef;min-height:100vh}
-h1,h2,p{margin:0}
-h1{font-size:clamp(22px,3vw,29px);letter-spacing:.04em;line-height:1.3}
-h2{font-size:19px;letter-spacing:.035em}
-svg{display:block;flex-shrink:0}
-button,input,textarea{font:inherit;font-variant-numeric:tabular-nums;color:inherit}
-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;background:none;border:0;border-radius:10px;padding:0 12px;font-size:14px;min-height:44px;font-weight:600;touch-action:manipulation}
-button:disabled{opacity:.46;cursor:default}
-button:focus-visible{outline:3px solid #e3a743;outline-offset:2px}
-button:active:not(:disabled){transform:translateY(1px)}
-button svg,.small-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-input{border:0;background:transparent;min-width:0;width:100%;padding:0;outline:none;caret-color:var(--jade)}
-input::placeholder{color:#889c96;font-weight:400;font-size:16px}
-input::selection{background:#c4e8db;color:#10433a}
-.page{max-width:980px;margin:auto;padding:clamp(24px,6vh,70px) 24px 24px}
-header,.brand,.section-head,.head-title,.price-line,.field,footer{display:flex;align-items:center}
-header,.section-head{justify-content:space-between;gap:8px}
-header{margin:0 0 24px}
-.brand{gap:12px}
-.logo{width:46px;height:46px}
-#reset{color:var(--muted);font-weight:500;padding:0 6px}
-#reset:hover{color:var(--jade)}
-main{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);grid-template-areas:"base list" "custom list";grid-template-rows:1fr auto;gap:20px}
-section{background:#fff;border-radius:21px;min-width:0;box-shadow:0 5px 18px #223e3308,0 1px 3px #223e330b,inset 0 0 0 1px #233b3210}
-.base{grid-area:base;background:linear-gradient(132deg,#0c443d,#186356 63%,#418671);color:white;padding:var(--gutter);isolation:isolate;position:relative;overflow:hidden;min-height:288px}
-.scene{position:absolute;bottom:-1px;right:0;width:100%;height:auto;z-index:-1;pointer-events:none}
-.base label{font-size:17px;font-weight:600;letter-spacing:.04em;color:#fff9e8}
-.price-line{margin:16px 0 13px;gap:10px;background:#fffef8;color:#103e36;border-radius:14px;padding:9px;box-shadow:0 3px 12px #07342c30}
-.price-line:focus-within{box-shadow:0 0 0 3px #f4c36a}
-.price-line button{flex:none;background:#e9f2ed;color:#126a58;width:46px;min-height:46px;font-size:25px}
-.price-line button svg{width:22px;height:22px;stroke-width:2.2}
-.price-line button:hover:not(:disabled),#copy:hover:not(:disabled){background:#d7ebe3}
-.entry{display:flex;align-items:baseline;justify-content:center;flex:auto;min-width:0;gap:6px;cursor:text}
-.unit{font-size:16px;color:#44635a;font-weight:500}
-#price{font-size:35px;font-weight:700;text-align:center;width:4ch;max-width:calc(100% - 24px);height:52px;font-family:Arial,sans-serif}
-.quote{font-size:15px;letter-spacing:.02em;color:#e8f3ee}
-.quote strong{font-family:Arial,sans-serif;color:#ffe4a0;font-weight:600;font-size:17px}
-.error{color:#ac3e2d;font-size:14px}
-.base .error{color:#fff2cb;background:#763c25;border-radius:6px;padding:4px 8px;width:fit-content}
-.list{grid-area:list;padding:18px 12px 11px;display:flex;flex-direction:column}
-.section-head{padding:0 12px 12px 14px}
-.head-title{gap:10px}
-.head-title .small-icon{width:21px;height:21px;color:var(--jade);stroke-width:1.9}
-#copy{color:var(--jade);background:#edf6f1;min-height:38px}
-table{border-collapse:separate;border-spacing:0;text-align:left;width:100%;flex:1;table-layout:fixed}
-th,td{padding:0 18px}
-thead th{height:37px;font-size:14px;font-weight:500;color:var(--muted)}
-th:first-child{width:46%}
-th:last-child,td{text-align:right}
-tbody th,td{height:51px;font-weight:600;line-height:1.2;font-size:18px}
-tbody th{padding-left:18px}
-tbody th span{font-size:14px;font-weight:500;color:var(--muted);padding-left:5px}
-tbody td{font-family:Arial,sans-serif;font-size:19px;letter-spacing:.01em}
-tbody tr+tr:not(:nth-child(2))>*{border-top:1px solid var(--rule)}
-tbody tr:first-child>*{background:#e7f4ed;color:#0a6554}
-tbody tr:first-child th{border-radius:10px 0 0 10px}
-tbody tr:first-child td{border-radius:0 10px 10px 0}
-tbody tr:first-child span{color:inherit}
-tbody tr:first-child small{font-size:12px;font-weight:500;margin-left:11px;color:#fff;background:#207561;border-radius:5px;padding:2px 6px;vertical-align:2px;white-space:nowrap}
-.custom{grid-area:custom;padding:23px var(--gutter) 26px}
-.hint{font-size:13px;color:var(--muted);margin:5px 0 17px}
-.field{display:flex;align-items:center;padding:0 15px;background:#f8faf8;border:1px solid #dce6e0;border-radius:12px;gap:10px}
-.field:focus-within{border-color:var(--jade);box-shadow:0 0 0 3px #12806816;background:white}
-.field input{height:59px;text-align:right;font-family:Arial,sans-serif;font-size:23px;font-weight:600}
-.field b{white-space:nowrap;font-size:15px;font-weight:500;color:#47635b}
-.field .unit{min-width:17px;text-align:center}
-.field+.field{margin-top:13px}
-#custom-error:not(:empty){margin-top:12px}
-footer{justify-content:center;color:var(--muted);font-size:13px;gap:12px;margin-top:22px;flex-wrap:wrap}
-footer i{width:3px;height:3px;border-radius:50%;background:#8ba19a}
-#preview{background:#fff2cb;padding:12px;border-radius:10px;margin:0 0 16px;font-size:14px}
-dialog{color:var(--ink);border:0;border-radius:18px;width:min(360px,92vw);padding:22px}
-dialog::backdrop{background:#10282170}
-dialog textarea{display:block;width:100%;height:270px;line-height:1.55;border:1px solid #b4c9c1;background:#f5faf7;resize:none;border-radius:10px;padding:10px;margin:14px 0}
-dialog button{width:100%;background:var(--jade);color:white}
-.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:860px){
-  :root{--gutter:19px}
-  .page{padding-inline:16px}
-  main{gap:14px}
-  .list{padding-inline:8px}
-  .section-head{padding-inline:9px}
-  .price-line{gap:4px}
-  th,td,tbody th{padding-inline:13px}
-  tbody tr:first-child small{margin-left:7px;padding-inline:4px}
-}
-@media(max-width:720px){
-  :root{--gutter:18px}
-  .page{max-width:510px;padding:14px 13px 22px}
-  main{grid-template-columns:minmax(0,1fr);grid-template-areas:"base" "list" "custom";grid-template-rows:auto;gap:14px}
-  header{margin:0 2px 12px}
-  .brand{gap:8px}
-  .logo{width:37px;height:37px}
-  #reset{padding:0 2px;font-size:13px;gap:4px}
-  section{border-radius:17px}
-  h2{font-size:17px}
-  .base{min-height:0;padding-block:16px 21px}
-  .base label{font-size:15px}
-  .price-line{margin:10px 0;padding:7px;border-radius:12px}
-  .price-line button{width:44px;min-height:44px}
-  #price{font-size:31px;height:46px}
-  .scene{width:66%;bottom:-10%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 32%);mask-image:linear-gradient(90deg,transparent,#000 32%)}
-  .quote{font-size:14px}
-  .quote strong{font-size:16px}
-  .list{padding:9px 8px 6px}
-  .section-head{padding-bottom:3px}
-  #copy{min-height:44px;font-size:13px;background:transparent;padding:0 3px 0 8px}
-  .head-title{gap:7px}
-  .head-title .small-icon{width:19px;height:19px}
-  thead th{font-size:13px;height:32px}
-  tbody th,td{height:42px;font-size:16px}
-  tbody td{font-size:17px}
-  tbody th span{font-size:13px;padding-left:3px}
-  .custom{padding-block:18px}
-  .field input{height:52px;font-size:21px}
-  .hint{margin:5px 0 14px}
-  footer{font-size:12px;gap:8px;margin-top:16px}
-}
-@media(max-width:370px){
-  :root{--gutter:14px}
-  .page{padding-inline:9px}
-  h1{font-size:20px}
-  .logo{width:32px;height:32px}
-  .base{padding-bottom:16px}
-  th,td,tbody th{padding-inline:10px}
-  tbody th,td{height:39px}
-  tbody tr:first-child small{font-size:11px;margin-left:5px}
-  .field{padding-inline:10px;gap:6px}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#104e47">
+  <meta name="description" content="梦幻西游玩家自制工具箱。按自己的服务器售价换算梦幻币和人民币，在手机和电脑上查看常用档位。">
+  <title>梦幻西游工具箱</title>
+  <link rel="icon" href="assets/chest.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script defer src="js/common.js"></script>
+  <script defer src="js/home.js"></script>
 </head>
 <body>
-<div class="page">
-  <header>
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
-        <rect width="48" height="48" rx="14" fill="#11584c"/>
-        <circle cx="24" cy="24" r="16" fill="#efba58"/>
-        <circle cx="24" cy="24" r="13.4" fill="none" stroke="#ffedac" stroke-width="1.6"/>
-        <rect x="18" y="18" width="12" height="12" rx="1.6" fill="#a56323"/>
-        <rect x="19.2" y="19.2" width="9.6" height="9.6" rx="1" fill="#11584c"/>
-        <path d="M36 2q0 8-8 9 8 0 8 9 1-9 9-9-8-1-9-9Z" fill="#fff1b8" stroke="#11584c" stroke-width="1.5"/>
-      </svg>
-      <h1>梦幻币换算器</h1>
-    </div>
-    <button id="reset" type="button" aria-label="恢复默认售价和自定义金额">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.7 10a8.5 8.5 0 1 1 .9 6"/></svg>恢复默认
-    </button>
-  </header>
-  <p id="preview">当前是静态预览。请用浏览器打开此页面并允许 JavaScript 运行，才能修改价格。</p>
-  <main>
-    <section class="base" aria-labelledby="base-title">
-            <svg class="scene" viewBox="0 0 460 133" aria-hidden="true">
-        <defs>
-          <linearGradient id="mist" x2="0" y2="1">
-            <stop stop-color="#9bceb2" stop-opacity=".42"/><stop offset="1" stop-color="#c3ddbf" stop-opacity=".75"/>
-          </linearGradient>
-          <linearGradient id="sun" x2="0" y2="1">
-            <stop stop-color="#ffedae"/><stop offset="1" stop-color="#efb962"/>
-          </linearGradient>
-          <path id="fir" d="M0 0l-1-7-7 1 6-5-4 1 5-6-3 1 4-10 4 10-3-1 5 6-4-1 6 5-7-1v7Z"/>
-        </defs>
-        <circle cx="347" cy="55" r="36" fill="none" stroke="#edd490" stroke-opacity=".46" stroke-width=".8"/>
-        <circle cx="347" cy="55" r="30" fill="url(#sun)"/>
-        <g stroke="#ffecbc" stroke-width="1.5" fill="none" stroke-linecap="round">
-          <path d="M245 42q6-1 10 3 2-6 10-8m12-11q5 0 7 3 2-4 8-5m-24 28q4-1 7 2 2-4 6-4"/>
-          <path opacity=".6" d="M431 29h-52q-6 0-6 4t6 4h16m-30 0h-12m-37 11h-15m27 4h-37"/>
-        </g>
-        <path fill="url(#mist)" d="M0 84l28 5 32-9 14 4 42-11 28 7 20-8 13 1 23-10 18 11 11-2 12 5 27-14 13 5 25-10 9 3 20-9 13 9 8-2 17 5 34-17 14 5 27-18 13 2v96H0Z"/>
-        <path fill="#468c7c" d="M0 91l32-6 25 3 46 17 25-11 28-4 40-13 17 4 18-3 21 9 17-2 16 5 37-16 13-2 36-13 10 3 21-11 16 3 32-11 10 3v89H0Z"/>
-        <path fill="#b9dac1" opacity=".56" d="M118 101q97-2 162-28l-26 17q31-7 55-2l-70 13 48-3-15 20-145 8Z"/>
-        <path d="M0 66q31 2 56 18 12-2 35 7l21 10 29-2 30 9 25-5 30 5 38-14 28-5 14-11 18 1 21-12 19 3 25-7 22-12 16 5 33-5v84H0Z" fill="#206657"/>
-        <path d="M0 65q31 2 56 18 12-2 35 7l21 10m152-7 28-5 14-11 18 1 21-12 19 3 25-7 22-12" fill="none" stroke="#c2c98f" stroke-width="1.25"/>
-        <g fill="#10443d">
-          <path d="M395 71V50h3v21zm19 0V50h3v21zm-10 0V50h3v21z"/>
-          <path d="M381 44q10 5 25-10 15 15 25 10l-8 8h-34Zm11-7q10-2 14-12 4 10 14 12l-6 2h-16Z"/>
-          <path d="M406 21v10" stroke="#10443d" stroke-width="2"/>
-          <path d="M381 44q10 5 25-10 15 15 25 10M393 37q9-2 13-12 4 10 13 12" stroke="#edcf8c" stroke-width="1" fill="none"/>
-          <path fill="#efb860" d="M390 52h2v6h-2zm30 0h2v6h-2z"/>
-          <use href="#fir" transform="translate(437 71) scale(1.4)"/>
-          <use href="#fir" transform="translate(451 70) scale(2.2)"/>
-          <use href="#fir" transform="translate(378 76) scale(.8)"/>
-          <use href="#fir" transform="translate(369 80) scale(.65)"/>
-          <path d="M0 76l28 8 15 14 27 2 34 12 33 1 36 11 42-3 42-14 32-2 19-15 23-1 33-12 30-12 28-2 15-9 25-5v88H0Z"/>
-        </g>
-        <path d="M0 103q43 2 74 20l38 10H0Zm248 31 43-17 29-5 35-7 43-14 16 4 20-9 26-6v56Z" fill="#0c3834"/>
-        <path d="M4 113q38 2 53 12m289-13 52-17 16 4 20-9 26-6" stroke="#c8ab64" opacity=".6" fill="none"/>
-      </svg>
-      <label id="base-title" for="price">3000W 梦幻币售价</label>
-      <div class="price-line">
-        <button type="button" id="minus" aria-label="售价减少 1 元"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-        <div class="entry">
-          <input id="price" type="text" inputmode="decimal" enterkeyhint="done" value="210" autocomplete="off" aria-describedby="price-error" placeholder="输入价格">
-          <span class="unit">元</span>
+  <div class="page">
+    <header class="landscape">
+      <div class="masthead">
+        <div class="crest" aria-hidden="true">
+          <span></span><img src="assets/chest.svg" alt="" width="76" height="64"><span></span>
         </div>
-        <button type="button" id="plus" aria-label="售价增加 1 元"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        <h1>梦幻西游工具箱</h1>
       </div>
-      <p class="quote" id="quote" aria-live="polite">1 元 ≈ <strong id="per-yuan">14.2857</strong> W</p>
-      <p class="error" id="price-error" role="alert" hidden></p>
-    </section>
-    <section class="list" aria-labelledby="tiers-title">
+    </header>
+    <main>
       <div class="section-head">
-        <h2 id="tiers-title" class="head-title">
-          <svg class="small-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M3 14.5h18M10 9v11"/></svg>
-          常用档位
+        <h2 id="tools-title">
+          <svg class="small-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="2"/>
+            <rect x="14" y="3" width="7" height="7" rx="2"/>
+            <rect x="3" y="14" width="7" height="7" rx="2"/>
+            <rect x="14" y="14" width="7" height="7" rx="2"/>
+          </svg>
+          全部工具
         </h2>
-        <button type="button" id="copy">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></svg>
-          <span id="copy-label" aria-live="polite">复制价格表</span>
-        </button>
+        <a id="qr-link" href="assets/toolbox-qr.png">
+          <svg class="small-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM13 13h3v3h-3zM20 13v3h1m-8 4v1m4-1h3v1M6 6h.1M18 6h.1M6 18h.1"/>
+          </svg>
+          手机打开
+        </a>
       </div>
-      <table aria-labelledby="tiers-title">
-        <thead><tr><th scope="col">梦幻币</th><th scope="col">人民币（元）</th></tr></thead>
-        <tbody>
-          <tr data-w="3000"><th scope="row">3000<span>W</span><small>基准</small></th><td>210.00</td></tr>
-          <tr data-w="2500"><th scope="row">2500<span>W</span></th><td>175.00</td></tr>
-          <tr data-w="2000"><th scope="row">2000<span>W</span></th><td>140.00</td></tr>
-          <tr data-w="1500"><th scope="row">1500<span>W</span></th><td>105.00</td></tr>
-          <tr data-w="1000"><th scope="row">1000<span>W</span></th><td>70.00</td></tr>
-          <tr data-w="500"><th scope="row">500<span>W</span></th><td>35.00</td></tr>
-          <tr data-w="300"><th scope="row">300<span>W</span></th><td>21.00</td></tr>
-          <tr data-w="200"><th scope="row">200<span>W</span></th><td>14.00</td></tr>
-          <tr data-w="1"><th scope="row">1<span>W</span></th><td>0.07</td></tr>
-        </tbody>
-      </table>
-    </section>
-    <section class="custom" aria-labelledby="custom-title">
-      <h2 class="head-title" id="custom-title">
-        <svg class="small-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18l-5-5M21 16H3l5 5"/></svg>
-        自定义换算
-      </h2>
-      <p class="hint">输入任意一项，另一项自动换算。</p>
-      <label class="field"><b>梦幻币</b><input id="coins" type="text" value="100" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="custom-error" placeholder="输入数量"><span class="unit">W</span></label>
-      <label class="field"><b>人民币</b><input id="yuan" type="text" value="7.00" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="custom-error" placeholder="输入金额"><span class="unit">元</span></label>
-      <p class="error" id="custom-error" role="alert"></p>
-      <p class="sr" id="custom-result" aria-live="polite"></p>
-    </section>
-  </main>
-  <footer><span>1 W = 1 万梦幻币</span><i aria-hidden="true"></i><span>换算结果未扣除手续费</span></footer>
-</div>
-<dialog id="copy-dialog" aria-labelledby="manual-title">
-  <h2 id="manual-title">请长按或右键复制价格表</h2>
-  <textarea id="manual" aria-label="价格表" readonly></textarea>
-  <form method="dialog"><button>关闭</button></form>
-</dialog>
-<script>
-'use strict';
-const get = id => document.getElementById(id);
-const price = get('price'), coins = get('coins'), yuan = get('yuan');
-const rows = [...document.querySelectorAll('tr[data-w]')];
-const storageKey = 'mhxy-tools:price-v1';
-const baseW = 3000n;
-let source = coins;
-let cents;
-let noticeTimer;
 
-// 把人民币转为分，梦幻币转为个。最后一步才做四舍五入。
-function parseAmount(text, places, digits) {
-  const s = text.trim().normalize('NFKC').replace('。','.');
-  if (!/^(?:\d+\.?\d*|\.\d+)$/.test(s)) return null;
-  const [whole, fraction = ''] = s.split('.');
-  if (whole.length > digits || fraction.length > places) return null;
-  return BigInt(whole + fraction.padEnd(places, '0'));
-}
-function formatRatio(n, d, places, minimum = 0) {
-  const scaled = (n * 10n ** BigInt(places) + d / 2n) / d;
-  const str = String(scaled).padStart(places + 1, '0');
-  const part = str.slice(-places).replace(/0+$/, '').padEnd(minimum, '0');
-  return str.slice(0, -places) + (part ? '.' + part : '');
-}
-function readPrice(value) {
-  const amount = parseAmount(value, 2, 6);
-  return amount > 0n ? amount : null;
-}
-function renderCustom() {
-  const isCoins = source === coins;
-  const target = isCoins ? yuan : coins;
-  const unit = isCoins ? '元' : 'W';
-  const places = isCoins ? 4 : 6;
-  const value = parseAmount(source.value, places, 9);
-  const invalid = value === null && source.value.trim() !== '';
-  get('custom-error').textContent = invalid ? '请输入非负数，整数最多 9 位，小数最多 ' + places + ' 位。' : '';
-  source.setAttribute('aria-invalid', String(invalid));
-  target.setAttribute('aria-invalid', 'false');
-  let result = '';
-  if (cents !== null && value !== null) {
-    if (isCoins) {
-      const numerator = value * cents;
-      const denominator = baseW * 10000n * 100n;
-      const precision = value <= 10000n || numerator < denominator / 100n ? 6 : 2;
-      result = formatRatio(numerator, denominator, precision, 2);
-    } else {
-      result = formatRatio(value * baseW, cents * 10000n, 4);
-    }
-  }
-  target.value = result;
-  for (const field of [coins, yuan]) {
-    field.style.fontSize = field.value.length > 13 ? '16px' : field.value.length > 10 ? '18px' : '';
-  }
-  get('custom-result').textContent = result ? '约合 ' + result + ' ' + unit : '';
-}
-function update(remember = true) {
-  cents = readPrice(price.value);
-  const valid = cents !== null;
-  price.style.width = price.value ? (price.value.trim().length + 0.45) + 'ch' : '6ch';
-  price.style.fontSize = price.value.length > 7 ? '20px' : price.value.length > 5 ? '25px' : '';
-  price.setAttribute('aria-invalid', String(!valid));
-  get('price-error').hidden = valid;
-  get('price-error').textContent = valid ? '' : price.value.trim()
-    ? '请输入 0.01 至 999999.99 元，最多两位小数。' : '请输入 3000W 的售价。';
-  get('quote').hidden = !valid;
-  get('per-yuan').textContent = valid ? formatRatio(baseW * 100n, cents, 4) : '';
-  get('minus').disabled = !valid || cents <= 100n;
-  get('plus').disabled = !valid || cents + 100n > 99999999n;
-  get('copy').disabled = !valid;
-  get('copy-label').textContent = '复制价格表';
-  for (const row of rows) {
-    const w = BigInt(row.dataset.w);
-    row.cells[1].textContent = valid ? formatRatio(w * cents, baseW * 100n, w === 1n ? 6 : 2, 2) : '—';
-  }
-  renderCustom();
-  if (remember && valid) {
-    try { localStorage.setItem(storageKey, formatRatio(cents, 100n, 2)); } catch {}
-  }
-}
-function step(delta) {
-  if (cents === null) return;
-  price.value = formatRatio(cents + delta, 100n, 2);
-  update();
-}
-get('minus').onclick = () => step(-100n);
-get('plus').onclick = () => step(100n);
-get('reset').onclick = () => {
-  price.value = price.defaultValue;
-  coins.value = coins.defaultValue;
-  source = coins;
-  update();
-};
-price.oninput = () => update();
-for (const field of [coins, yuan]) {
-  field.oninput = () => { source = field; renderCustom(); };
-}
-for (const field of [price, coins, yuan]) {
-  field.addEventListener('focus', () => field.select());
-  field.onkeydown = event => { if (event.key === 'Enter') field.blur(); };
-}
-document.querySelector('.entry').onclick = event => {
-  if (event.target !== price) price.focus();
-};
-get('copy').onclick = async () => {
-  if (cents === null) return;
-  const text = rows.map(row => row.dataset.w + 'W = ' + row.cells[1].textContent + ' 元').join('\n');
-  try {
-    await navigator.clipboard.writeText(text);
-    clearTimeout(noticeTimer);
-    get('copy-label').textContent = '已复制';
-    noticeTimer = setTimeout(() => get('copy-label').textContent = '复制价格表', 1800);
-  } catch {
-    const manual = get('manual');
-    manual.value = text;
-    if (!get('copy-dialog').showModal) return window.prompt('请复制价格表', text);
-    get('copy-dialog').showModal();
-    manual.select();
-  }
-};
-try {
-  const saved = localStorage.getItem(storageKey);
-  if (saved && readPrice(saved)) price.value = saved;
-} catch {}
-update(false);
-get('preview').hidden = true;
-</script>
+      <nav class="tool-list" aria-labelledby="tools-title">
+        <a class="tool" href="tools/exchange.html" aria-labelledby="exchange-title open-exchange" aria-describedby="exchange-intro">
+          <div class="tool-info">
+            <img class="tool-icon" src="assets/coins.svg" width="76" height="76" alt="">
+            <div class="tool-intro">
+              <h3 id="exchange-title">梦幻币换算器</h3>
+              <p id="exchange-intro">梦幻币与人民币双向换算，九档速查</p>
+            </div>
+            <span class="open" id="open-exchange">打开工具
+              <svg class="small-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </span>
+          </div>
+          <dl class="rates" aria-label="按本机售价换算">
+            <div><dt>3000W</dt><dd><b data-w="3000">210.00</b> 元</dd></div>
+            <div><dt>1000W</dt><dd><b data-w="1000">70.00</b> 元</dd></div>
+            <div><dt>500W</dt><dd><b data-w="500">35.00</b> 元</dd></div>
+            <div><dt>1W</dt><dd><b data-w="1">0.07</b> 元</dd></div>
+          </dl>
+        </a>
+        <!-- 在这里添加下一个工具的链接，可复用 .tool 和 .tool-info。 -->
+      </nav>
+    </main>
+    <footer>
+      <span>售价仅保存在当前浏览器</span><i aria-hidden="true"></i>
+      <a href="https://github.com/Chenboyu789/mhxy-tools" target="_blank" rel="noopener noreferrer">
+        GitHub 仓库
+        <svg class="small-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+      </a>
+    </footer>
+  </div>
+  <dialog id="phone" aria-labelledby="qr-title">
+    <form method="dialog">
+      <button aria-label="关闭二维码"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </form>
+    <h2 id="qr-title">手机扫码打开工具箱</h2>
+    <img src="assets/toolbox-qr.png" alt="梦幻西游工具箱首页二维码" width="246" height="246">
+    <a href="https://chenboyu789.github.io/mhxy-tools/">chenboyu789.github.io/mhxy-tools/</a>
+  </dialog>
 </body>
 </html>

@@ -1,0 +1,104 @@
+header{display:grid;grid-template-columns:1fr auto 1fr}
+.back-home{justify-self:start;display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:14px;font-weight:600;text-decoration:none;color:var(--jade);border-radius:8px}
+.back-home:hover{text-decoration:underline;text-underline-offset:4px}
+.back-home:focus-visible{outline:3px solid #e3a743;outline-offset:2px}
+#reset{justify-self:end;color:var(--muted);font-weight:500;padding:0 6px}
+#reset:hover{color:var(--jade)}
+main{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);grid-template-areas:"base list" "custom list";grid-template-rows:1fr auto;gap:20px}
+section{background:#fff;border-radius:21px;min-width:0;box-shadow:0 5px 18px #223e3308,0 1px 3px #223e330b,inset 0 0 0 1px #233b3210}
+.base{grid-area:base;background:linear-gradient(132deg,#0c443d,#186356 63%,#418671);color:white;padding:var(--gutter);isolation:isolate;position:relative;overflow:hidden;min-height:288px}
+.scene{position:absolute;bottom:-1px;right:0;width:100%;height:auto;z-index:-1;pointer-events:none}
+.base label{font-size:17px;font-weight:600;letter-spacing:.04em;color:#fff9e8}
+.price-line{margin:16px 0 13px;gap:10px;background:#fffef8;color:#103e36;border-radius:14px;padding:9px;box-shadow:0 3px 12px #07342c30}
+.price-line:focus-within{box-shadow:0 0 0 3px #f4c36a}
+.price-line button{flex:none;background:#e9f2ed;color:#126a58;width:46px;min-height:46px;font-size:25px}
+.price-line button svg{width:22px;height:22px;stroke-width:2.2}
+.price-line button:hover:not(:disabled),#copy:hover:not(:disabled){background:#d7ebe3}
+.entry{display:flex;align-items:baseline;justify-content:center;flex:auto;min-width:0;gap:6px;cursor:text}
+.unit{font-size:16px;color:#44635a;font-weight:500}
+#price{font-size:35px;font-weight:700;text-align:center;width:4ch;max-width:calc(100% - 24px);height:52px;font-family:Arial,sans-serif}
+.quote{font-size:15px;letter-spacing:.02em;color:#e8f3ee}
+.quote strong{font-family:Arial,sans-serif;color:#ffe4a0;font-weight:600;font-size:17px}
+.error{color:#ac3e2d;font-size:14px}
+.base .error{color:#fff2cb;background:#763c25;border-radius:6px;padding:4px 8px;width:fit-content}
+.list{grid-area:list;padding:18px 12px 11px;display:flex;flex-direction:column}
+.section-head{padding:0 12px 12px 14px}
+.head-title{gap:10px}
+.head-title .small-icon{width:21px;height:21px;color:var(--jade);stroke-width:1.9}
+#copy{color:var(--jade);background:#edf6f1;min-height:38px}
+table{border-collapse:separate;border-spacing:0;text-align:left;width:100%;flex:1;table-layout:fixed}
+th,td{padding:0 18px}
+thead th{height:37px;font-size:14px;font-weight:500;color:var(--muted)}
+th:first-child{width:46%}
+th:last-child,td{text-align:right}
+tbody th,td{height:51px;font-weight:600;line-height:1.2;font-size:18px}
+tbody th{padding-left:18px}
+tbody th span{font-size:14px;font-weight:500;color:var(--muted);padding-left:5px}
+tbody td{font-family:Arial,sans-serif;font-size:19px;letter-spacing:.01em}
+tbody tr+tr:not(:nth-child(2))>*{border-top:1px solid var(--rule)}
+tbody tr:first-child>*{background:#e7f4ed;color:#0a6554}
+tbody tr:first-child th{border-radius:10px 0 0 10px}
+tbody tr:first-child td{border-radius:0 10px 10px 0}
+tbody tr:first-child span{color:inherit}
+tbody tr:first-child small{font-size:12px;font-weight:500;margin-left:11px;color:#fff;background:#207561;border-radius:5px;padding:2px 6px;vertical-align:2px;white-space:nowrap}
+.custom{grid-area:custom;padding:23px var(--gutter) 26px}
+.hint{font-size:13px;color:var(--muted);margin:5px 0 17px}
+.field{display:flex;align-items:center;padding:0 15px;background:#f8faf8;border:1px solid #dce6e0;border-radius:12px;gap:10px}
+.field:focus-within{border-color:var(--jade);box-shadow:0 0 0 3px #12806816;background:white}
+.field input{height:59px;text-align:right;font-family:Arial,sans-serif;font-size:23px;font-weight:600}
+.field b{white-space:nowrap;font-size:15px;font-weight:500;color:#47635b}
+.field .unit{min-width:17px;text-align:center}
+.field+.field{margin-top:13px}
+#custom-error:not(:empty){margin-top:12px}
+#preview{background:#fff2cb;padding:12px;border-radius:10px;margin:0 0 16px;font-size:14px}
+dialog{color:var(--ink);border:0;border-radius:18px;width:min(360px,92vw);padding:22px}
+dialog::backdrop{background:#10282170}
+dialog textarea{display:block;width:100%;height:270px;line-height:1.55;border:1px solid #b4c9c1;background:#f5faf7;resize:none;border-radius:10px;padding:10px;margin:14px 0}
+dialog button{width:100%;background:var(--jade);color:white}
+.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:860px){
+  main{gap:14px}
+  .list{padding-inline:8px}
+  .section-head{padding-inline:9px}
+  .price-line{gap:4px}
+  th,td,tbody th{padding-inline:13px}
+  tbody tr:first-child small{margin-left:7px;padding-inline:4px}
+}
+@media(max-width:720px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-areas:"base" "list" "custom";grid-template-rows:auto;gap:14px}
+  .back-home{font-size:13px;gap:1px}
+  #reset{padding:0 2px;font-size:13px;gap:4px}
+  section{border-radius:17px}
+  .base{min-height:0;padding-block:16px 21px}
+  .base label{font-size:15px}
+  .price-line{margin:10px 0;padding:7px;border-radius:12px}
+  .price-line button{width:44px;min-height:44px}
+  #price{font-size:31px;height:46px}
+  .scene{width:66%;bottom:-10%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 32%);mask-image:linear-gradient(90deg,transparent,#000 32%)}
+  .quote{font-size:14px}
+  .quote strong{font-size:16px}
+  .list{padding:9px 8px 6px}
+  .section-head{padding-bottom:3px}
+  #copy{min-height:44px;font-size:13px;background:transparent;padding:0 3px 0 8px}
+  .head-title{gap:7px}
+  .head-title .small-icon{width:19px;height:19px}
+  thead th{font-size:13px;height:32px}
+  tbody th,td{height:42px;font-size:16px}
+  tbody td{font-size:17px}
+  tbody th span{font-size:13px;padding-left:3px}
+  .custom{padding-block:18px}
+  .field input{height:52px;font-size:21px}
+  .hint{margin:5px 0 14px}
+}
+@media(max-width:430px){
+  .brand .logo{display:none}
+}
+@media(max-width:370px){
+  header{gap:4px}
+  #reset{padding:0}
+  .base{padding-bottom:16px}
+  th,td,tbody th{padding-inline:10px}
+  tbody th,td{height:39px}
+  tbody tr:first-child small{font-size:11px;margin-left:5px}
+  .field{padding-inline:10px;gap:6px}
+}
